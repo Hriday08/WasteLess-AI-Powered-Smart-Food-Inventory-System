@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteLess | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="logo">♻ Waste<span>Less</span></div>
+        <div class="nav-label">Main menu</div>
+        <a href="/dashboard" class="nav-link active"><span class="nav-icon">⌂</span> Dashboard</a>
+        <a href="/inventory" class="nav-link"><span class="nav-icon">▦</span> Inventory</a>
+        <a href="/inventory/add" class="nav-link"><span class="nav-icon">＋</span> Add Food</a>
+        <div class="nav-label" style="margin-top:25px">
+            Smart tools
+        </div>
+
+        <a href="/analytics" class="nav-link">
+            <span class="nav-icon">◌</span> Analytics
+        </a>
+
+        <a href="/recipes" class="nav-link">
+            <span class="nav-icon">◇</span> Recipes
+        </a>
+        <div class="sidebar-spacer"></div>
+        <a href="/logout" class="nav-link logout"><span class="nav-icon">↪</span> Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="eyebrow">Overview</div>
+                <h1 class="page-title">Good to see you, {{ current_user.name }}.</h1>
+                <p class="page-subtitle">Here's a quick look at what's happening with your food.</p>
+            </div>
+            <div class="user-box">
+                <div class="user-avatar">{{ current_user.name[0]|upper }}</div>
+                <span>{{ current_user.name }}</span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top"><span class="stat-label">TOTAL ITEMS</span><div class="stat-icon">🥗</div></div>
+                <div class="stat-number">{{ total_items }}</div>
+                <div class="stat-label">in your inventory</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-top"><span class="stat-label">SAFE</span><div class="stat-icon">✓</div></div>
+                <div class="stat-number">{{ safe_items }}</div>
+                <div class="stat-label">more than 3 days left</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-top"><span class="stat-label">EXPIRING SOON</span><div class="stat-icon">◐</div></div>
+                <div class="stat-number">{{ expiring_items }}</div>
+                <div class="stat-label">3 days or less</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-top"><span class="stat-label">EXPIRED</span><div class="stat-icon">!</div></div>
+                <div class="stat-number">{{ expired_items }}</div>
+                <div class="stat-label">past expiry date</div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Needs your attention</h2>
+                    <p>Food items that are expiring soon or have already expired.</p>
+                </div>
+                <a href="/inventory" class="btn btn-light">View inventory →</a>
+            </div>
+
+            {% if attention_items %}
+            <div class="attention-list">
+                {% for item in attention_items %}
+                {% set days = (item.expiry_date - today).days %}
+                <div class="attention-row">
+                    <div class="food-mini">
+                        <div class="food-mini-icon">
+                            {% if item.category == "Fruit" %}🍎
+                            {% elif item.category == "Vegetable" %}🥦
+                            {% elif item.category == "Dairy" %}🥛
+                            {% elif item.category == "Grain" %}🌾
+                            {% elif item.category == "Meat" %}🥩
+                            {% else %}🥗{% endif %}
+                        </div>
+                        <div>
+                            <strong>{{ item.item_name }}</strong>
+                            <span>{{ item.category }} • Qty {{ item.quantity }}</span>
+                        </div>
+                    </div>
+                    <div><div class="row-label">EXPIRY</div><div class="row-value">{{ item.expiry_date }}</div></div>
+                    <div>
+                        {% if days < 0 %}
+                        <span class="status-badge status-expired">EXPIRED</span>
+                        {% else %}
+                        <span class="status-badge status-warning">EXPIRING SOON</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="row-label">TIME</div>
+                        <div class="row-value">
+                            {% if days < 0 %}{{ days|abs }}d ago
+                            {% elif days == 0 %}Today
+                            {% elif days == 1 %}1 day
+                            {% else %}{{ days }} days{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🌱</div>
+                <h2>Everything looks good</h2>
+                <p>No food items require immediate attention.</p>
+                <a href="/inventory/add" class="btn btn-primary">＋ Add Food Item</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</div>
+</body>
+</html>

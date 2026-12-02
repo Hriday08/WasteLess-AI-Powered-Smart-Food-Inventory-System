@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteLess | Add Food</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-layout">
+    <aside class="sidebar">
+        <div class="logo">♻ Waste<span>Less</span></div>
+        <div class="nav-label">Main menu</div>
+        <a href="/dashboard" class="nav-link"><span class="nav-icon">⌂</span> Dashboard</a>
+        <a href="/inventory" class="nav-link"><span class="nav-icon">▦</span> Inventory</a>
+        <a href="/inventory/add" class="nav-link active"><span class="nav-icon">＋</span> Add Food</a>
+        <div class="nav-label" style="margin-top:25px">
+            Smart tools
+        </div>
+
+        <a href="/analytics" class="nav-link">
+            <span class="nav-icon">◌</span> Analytics
+        </a>
+
+        <a href="/recipes" class="nav-link">
+            <span class="nav-icon">◇</span> Recipes
+        </a>
+        <div class="sidebar-spacer"></div>
+        <a href="/logout" class="nav-link logout"><span class="nav-icon">↪</span> Logout</a>
+    </aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <div class="eyebrow">Inventory</div>
+                <h1 class="page-title">Add food item</h1>
+                <p class="page-subtitle">Tell WasteLess what you have so it can keep track of it.</p>
+            </div>
+            <div class="user-box">
+                <div class="user-avatar">{{ current_user.name[0]|upper }}</div>
+                <span>{{ current_user.name }}</span>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-shell">
+            <div class="form-card">
+                <div class="form-intro">
+                    <h2>Food details</h2>
+                    <p>Add the basic information about this item.</p>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Food name</label>
+                            <input type="text" name="item_name" placeholder="e.g. Apples" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Category</label>
+                            <select name="category" required>
+                                <option value="Fruit">Fruit</option>
+                                <option value="Vegetable">Vegetable</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Grain">Grain</option>
+                                <option value="Meat">Meat</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label>Quantity</label>
+                            <input type="number" name="quantity" min="1" value="1" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Storage type</label>
+                            <select name="storage_type" required>
+                                <option value="Room Temperature">Room Temperature</option>
+                                <option value="Fridge">Fridge</option>
+                                <option value="Freezer">Freezer</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label>Purchase date</label>
+                            <input type="date" name="purchase_date" required>
+                        </div>
+
+                        <div class="field">
+                            <label>Expiry date</label>
+                            <input type="date" name="expiry_date" required>
+                        </div>
+
+                        <div class="field full">
+                            <label>Food image <span style="font-weight:400;color:#8a968e">(optional)</span></label>
+                            <div class="file-box">
+                                <input type="file" name="image" accept=".jpg,.jpeg,.png">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a href="/inventory" class="btn btn-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save Food Item ✓</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WasteLess | Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* Remove button */
+
+        .food-card-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .remove-btn {
+            border: 1px solid #e0b4b4;
+            background: #fff5f5;
+            color: #b42318;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #b42318;
+            color: white;
+            border-color: #b42318;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- ============================= -->
+    <!-- SIDEBAR -->
+    <!-- ============================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            ♻ Waste<span>Less</span>
+        </div>
+
+        <div class="nav-label">
+            Main menu
+        </div>
+
+        <a href="/dashboard" class="nav-link">
+            <span class="nav-icon">⌂</span>
+            Dashboard
+        </a>
+
+        <a href="/inventory" class="nav-link active">
+            <span class="nav-icon">▦</span>
+            Inventory
+        </a>
+
+        <a href="/inventory/add" class="nav-link">
+            <span class="nav-icon">＋</span>
+            Add Food
+        </a>
+
+        <div class="nav-label" style="margin-top:25px">
+            Smart tools
+        </div>
+
+        <a href="/analytics" class="nav-link">
+            <span class="nav-icon">◌</span>
+            Analytics
+        </a>
+
+        <a href="/recipes" class="nav-link">
+            <span class="nav-icon">◇</span>
+            Recipes
+        </a>
+
+        <div class="sidebar-spacer"></div>
+
+        <a href="/logout" class="nav-link logout">
+            <span class="nav-icon">↪</span>
+            Logout
+        </a>
+
+    </aside>
+
+
+    <!-- ============================= -->
+    <!-- MAIN CONTENT -->
+    <!-- ============================= -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+
+        <div class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    Food management
+                </div>
+
+                <h1 class="page-title">
+                    My Inventory
+                </h1>
+
+                <p class="page-subtitle">
+                    Keep track of your food before it goes to waste.
+                </p>
+
+            </div>
+
+            <div class="user-box">
+
+                <div class="user-avatar">
+                    {{ current_user.name[0]|upper }}
+                </div>
+
+                <span>
+                    {{ current_user.name }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages() %}
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- ============================= -->
+        <!-- INVENTORY -->
+        <!-- ============================= -->
+
+        {% if items %}
+
+        <div class="inventory-toolbar">
+
+            <div class="item-count">
+
+                <strong>
+                    {{ items|length }}
+                </strong>
+
+                food item{% if items|length != 1 %}s{% endif %}
+                tracked
+
+            </div>
+
+            <a href="/inventory/add"
+               class="btn btn-primary">
+
+                ＋ Add Food
+
+            </a>
+
+        </div>
+
+
+        <div class="inventory-grid">
+
+            {% for item in items %}
+
+            {% set days =
+                (item.expiry_date - today).days
+                if item.expiry_date
+                else none
+            %}
+
+
+            <!-- ============================= -->
+            <!-- FOOD CARD -->
+            <!-- ============================= -->
+
+            <article class="food-card">
+
+
+                <!-- FOOD IMAGE -->
+
+                {% if item.image_path %}
+
+                    <img
+                        src="{{ url_for('static', filename=item.image_path) }}"
+                        class="food-image"
+                        alt="{{ item.item_name }}"
+                    >
+
+                {% else %}
+
+                    <div class="no-image">
+
+                        {% if item.category == "Fruit" %}
+
+                            🍎
+
+                        {% elif item.category == "Vegetable" %}
+
+                            🥦
+
+                        {% elif item.category == "Dairy" %}
+
+                            🥛
+
+                        {% elif item.category == "Grain" %}
+
+                            🌾
+
+                        {% elif item.category == "Meat" %}
+
+                            🥩
+
+                        {% else %}
+
+                            🥗
+
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- FOOD INFORMATION -->
+
+                <div class="food-info">
+
+
+                    <!-- CARD HEADER -->
+
+                    <div class="food-card-head">
+
+                        <div>
+
+                            <div class="food-name">
+                                {{ item.item_name }}
+                            </div>
+
+                            <div class="food-category">
+                                {{ item.category or "Food item" }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- STATUS -->
+
+                        {% if days is not none %}
+
+                            {% if days < 0 %}
+
+                                <span class="status-badge status-expired">
+                                    EXPIRED
+                                </span>
+
+                            {% elif days <= 3 %}
+
+                                <span class="status-badge status-warning">
+                                    ATTENTION
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-safe">
+                                    SAFE
+                                </span>
+
+                            {% endif %}
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- FOOD DETAILS -->
+
+                    <div class="food-details">
+
+                        <div class="detail-box">
+
+                            <div class="detail-label">
+                                Quantity
+                            </div>
+
+                            <div class="detail-value">
+                                {{ item.quantity }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="detail-box">
+
+                            <div class="detail-label">
+                                Storage
+                            </div>
+
+                            <div class="detail-value">
+                                {{ item.storage_type or "N/A" }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- EXPIRY -->
+
+                    <div class="expiry-line">
+
+                        <div>
+
+                            <div class="detail-label">
+                                Expiry date
+                            </div>
+
+                            <div class="detail-value">
+                                {{ item.expiry_date or "N/A" }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="days">
+
+                            {% if days is none %}
+
+                                —
+
+                            {% elif days < 0 %}
+
+                                {{ days|abs }}d ago
+
+                            {% elif days == 0 %}
+
+                                Today
+
+                            {% elif days == 1 %}
+
+                                1 day left
+
+                            {% else %}
+
+                                {{ days }} days left
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ============================= -->
+                    <!-- REMOVE BUTTON -->
+                    <!-- ============================= -->
+
+                    <div class="food-card-actions">
+
+                        <form
+                            action="{{ url_for('inventory.delete_item', item_id=item.id) }}"
+                            method="POST"
+                            onsubmit="return confirm('Are you sure you want to remove {{ item.item_name }} from your inventory?');"
+                        >
+
+                            <button
+                                type="submit"
+                                class="remove-btn"
+                            >
+                                Remove
+                            </button>
+
+                        </form>
+
+                    </div>
+
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ============================= -->
+        <!-- EMPTY INVENTORY -->
+        <!-- ============================= -->
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                🥕
+            </div>
+
+            <h2>
+                Your inventory is empty
+            </h2>
+
+            <p>
+                Add your first food item and start reducing waste.
+            </p>
+
+            <a href="/inventory/add"
+               class="btn btn-primary">
+
+                ＋ Add Food Item
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+    </main>
+
+</div>
+
+</body>
+</html>
